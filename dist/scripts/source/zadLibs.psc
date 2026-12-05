@@ -1096,7 +1096,7 @@ bool[] Function StartThirdPersonAnimation(actor akActor, string animation, bool 
     if akActor.IsWeaponDrawn()
         return ret
     endif
-	SendDDFunctionEvent ("StartThirdPersonAnimation", akActor)
+	SendDDFunctionEvent("StartThirdPersonAnimation", akActor)
     
 	if akActor == PlayerRef
 		; Manipulate camera		
@@ -1148,7 +1148,7 @@ Function PlayThirdPersonAnimation(actor akActor, string animation, int duration,
 	EndIf
 	bool[] cameraState=StartThirdPersonAnimation(akActor, animation, permitRestrictive=permitRestrictive)
 	Log("Playing animation for "+duration+" seconds.")
-	SendDDFunctionEvent ("PlayThirdPersonAnimation", akActor)
+	SendDDFunctionEvent("PlayThirdPersonAnimation", akActor)
 	Utility.Wait(duration)
 	EndThirdPersonAnimation(akActor, cameraState, permitRestrictive=permitRestrictive)
 EndFunction
@@ -1172,7 +1172,7 @@ Function EndThirdPersonAnimation(actor akActor, bool[] cameraState, bool permitR
 	Else
 		akActor.SetDontMove(false)
 	EndIf
-	SendDDFunctionEvent ("EndThirdPersonAnimation", akActor)
+	SendDDFunctionEvent("EndThirdPersonAnimation", akActor)
 EndFunction
 
 
@@ -1447,7 +1447,7 @@ Function SendQuestSigTerm()
 EndFunction
 
 ;Fired when specific functions that can interupt scene/quest flows
-Function SendDDFunctionEvent (string FunctionName,actor akActor)	
+Function SendDDFunctionEvent(string FunctionName,actor akActor)	
 	Int Handle = ModEvent.Create("DDI_FunctionCalled")
 	If (Handle)	
 		ModEvent.PushString(Handle, FunctionName)
@@ -1585,6 +1585,7 @@ EndFunction
 ;==================================================
 
 function Masturbate(actor a, bool feedback = false)	
+	SendDDFunctionEvent("DeviceMasturbate", a)
 	sslBaseAnimation[] Manims 
 	If feedback
 		If a == PlayerRef
@@ -2255,6 +2256,7 @@ Function SpellCastVibrate(Actor akActor, Form tmp)
 			ApplyMagickaPenalty(akActor)
 			return			
 		Endif
+		SendDDFunctionEvent("DeviceEventOnCast", akActor)
 		Shout isShout = (tmp as Shout)
 		; Log("isShout: "+isShout)
 		int cost = (tmp as Spell).GetEffectiveMagickaCost(akActor)
@@ -2270,7 +2272,7 @@ Function SpellCastVibrate(Actor akActor, Form tmp)
 			duration = 5
 		EndIf
 		if ActorHasKeyword(akActor, zad_EffectTrainOnSpellCast)
-			TrainingViolation(akActor, "SpellCast");
+			TrainingViolation(akActor, "SpellCast")
 			if vibStrength <= 1
 				vibStrength = 3
 			Else
@@ -2320,7 +2322,7 @@ EndFunction
 
 Function UpdateControls()
 	log("UpdateControls()")
-	SendDDFunctionEvent ("UpdateControls", playerRef)	
+	SendDDFunctionEvent("UpdateControls", playerRef)	
 	; Centralized control management function.
 	bool movement = true
 	bool fighting = true
@@ -2548,6 +2550,7 @@ EndFunction
 
 
 Function ShockActor(actor akActor)
+	SendDDFunctionEvent("DeviceShockActor", akActor)
 	if akActor == playerRef
 		NotifyPlayer("The plugs within you let out a powerful electrical shock!")
 		log("zadLibs: ShockActor")
@@ -2596,6 +2599,7 @@ Function ChastityBeltStruggle(actor akActor)
 	if akActor == playerref && playerref.IsInCombat() 
 		return 
 	Endif
+	SendDDFunctionEvent("DeviceChastityBeltStruggle", akActor)
 	; use PlayThirdPersonAnimation instead of StartThirdPersonAnimation for non-looping animation
 	; alternatively EndThirdPersonAnimation can be called manually if termination is conditional
 	PlayerIsInCancellableAnimation = true
@@ -2628,6 +2632,8 @@ Function Trip(actor akActor)
 	if akActor == playerref && playerref.IsInCombat() 
 		return 
 	Endif
+	
+	SendDDFunctionEvent("DeviceTrip", akActor)
 	; use PlayThirdPersonAnimation instead of StartThirdPersonAnimation for non-looping animation
 	; alternatively EndThirdPersonAnimation can be called manually if termination is conditional
 	
@@ -2652,6 +2658,8 @@ Function CatchBreath(actor akActor)
 	if akActor == playerref && playerref.IsInCombat() 
 		return 
 	Endif
+	
+	SendDDFunctionEvent("DeviceCatchBreath", akActor)
 	; use PlayThirdPersonAnimation instead of StartThirdPersonAnimation for non-looping animation
 	; alternatively EndThirdPersonAnimation can be called manually if termination is conditional
 	
@@ -2872,6 +2880,7 @@ string Function LookupDeviceType(keyword kwd)
 EndFunction
 
 function strip(actor a, bool animate = false)
+	SendDDFunctionEvent("DeviceStrip", a)
     stripweapons(a)
     Form frm = a.GetWornForm(0x00001000) ; circlet
     if frm && !frm.HasKeyWordString("SexLabNoStrip")
